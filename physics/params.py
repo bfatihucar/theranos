@@ -97,7 +97,7 @@ HEMO = {
 #   share_i = fraction of the healthy wall's stress carried by component i at
 #             mean pressure (shares sum to 1); used to calibrate the k's.
 #
-# The teammate's model outputs relative ssGSEA enrichment, not concentration,
+# Our ECM scores are relative ssGSEA enrichment, not concentration,
 # so we work with ratios to the cohort average.
 # Elastin is NOT one of the nine predicted components; it gets its own input.
 # ---------------------------------------------------------------------------

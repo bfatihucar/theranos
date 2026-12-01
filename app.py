@@ -41,9 +41,18 @@ BASE = sim()
 
 @st.cache_data
 def load_data():
-    stats = pd.read_csv(DATA / "cohort_stats.csv", index_col="component")
-    slides = pd.read_csv(DATA / "sample_slides.csv")
-    return stats, slides
+    """444 TCGA-LUAD slides with RNA-derived (ssGSEA) enrichment scores for 9 ECM components."""
+    df = pd.read_csv(DATA / "ecm_scores.csv")
+    mean = df[ECM_COMPONENTS].mean()
+    ratios = df[ECM_COMPONENTS] / mean
+    rho = v(BLOOD, "rho")
+    rows = []
+    for _, r in ratios.iterrows():
+        ws = wall.wall_state(r.to_dict())
+        rows.append({"E_kPa": ws["E"] / 1e3, "pwv": wall.wave_speed(ws["E"], ws["radius"], ws["thickness"], rho),
+                     "radius_mm": ws["radius"] * 1e3})
+    cohort = pd.concat([df[["slide_id", "case_id", "split"]], ratios, pd.DataFrame(rows)], axis=1)
+    return cohort
 
 
 # ---------------------------------------------------------------------------
@@ -460,29 +469,51 @@ the artery narrows. Because shear scales as τ ∝ Q / R³, restoring it needs R
 
 
 def step_patients():
-    stats, slides = load_data()
-    mean = stats["mean"].to_dict()
+    cohort = load_data()
     st.markdown(
-        """
+        f"""
 ### Real patients
-Our teammate's AI model reads **H&E-stained lung adenocarcinoma slides** (TCGA) and predicts how enriched each
-ECM component is relative to other patients. What would an artery built with each patient's matrix feel like?
+Our image model reads **H&E-stained lung adenocarcinoma slides** and estimates how enriched each ECM component is.
+It learns from RNA-derived enrichment scores for **{len(cohort)} TCGA lung adenocarcinoma patients**; those scores
+are what you see here, each expressed relative to the average patient (1.0 = average).
+
+What would an artery built from each patient's matrix feel like?
 """
     )
-    rows = []
-    for _, r in slides.iterrows():
-        ratios = {k: float(r[k]) / mean[k] for k in ECM_COMPONENTS}
-        s = run(tuple(sorted(ratios.items())), 1.0)
-        rows.append({"patient": r["case_id"], "fibrillar collagen (× avg)": ratios["fibrillar_collagen"],
-                     "tenascin-C (× avg)": ratios["tenascin_C"], "thrombospondin (× avg)": ratios["thrombospondin"],
-                     "stiffness (kPa)": s["E"] / 1e3, "stretch per beat (%)": s["cyclic_strain_pct"]})
-    df = pd.DataFrame(rows)
-    st.dataframe(df.style.format(precision=2), width="stretch", hide_index=True)
-    st.info("**Two readouts from one slide:** the *load-bearing* columns (collagen) predict the forces cells feel; the "
-            "*signaling* columns (tenascin-C, thrombospondin) hint at how strongly cells are being pushed to remodel. "
-            "Real patients differ only modestly (~±15 %); the experiments above exaggerated the changes to make them "
-            "visible. These values come from tumor tissue and elastin is not measured, so this is a *what-if*.")
-    st.caption("Values shown are RNA-derived enrichment scores for sample slides; model predictions will replace them.")
+    order = cohort.sort_values("fibrillar_collagen", ascending=False).reset_index(drop=True)
+    labels = [f"{r.case_id} · fibrillar collagen {r.fibrillar_collagen:.2f}×" for r in order.itertuples()]
+    pick = st.selectbox("Choose a patient (sorted from most to least fibrillar collagen)", range(len(order)),
+                        format_func=lambda i: labels[i], index=0)
+    p = order.iloc[pick]
+    ratios = {k: float(p[k]) for k in ECM_COMPONENTS}
+    s = run(tuple(sorted(ratios.items())), 1.0)
+
+    c1, c2 = st.columns(2)
+    load_bearing = {k for k in ECM_COMPONENTS if LOAD_SHARE[k]["value"] > 0}
+    f = go.Figure(go.Bar(
+        x=[ratios[k] for k in ECM_COMPONENTS], y=[LABEL[k] for k in ECM_COMPONENTS], orientation="h",
+        marker_color=["rgba(214,39,40,0.8)" if k in load_bearing else "rgba(31,119,180,0.8)" for k in ECM_COMPONENTS]))
+    f.add_vline(x=1.0, line_dash="dash", line_color="black", annotation_text="average patient")
+    f.update_xaxes(range=[0.7, 1.3])
+    c1.plotly_chart(_layout(f, f"Matrix of {p['case_id']} (red: load-bearing · blue: signaling)",
+                            "enrichment (× average)", "", 380), width="stretch")
+    f = go.Figure()
+    f.add_scatter(x=cohort["fibrillar_collagen"], y=cohort["pwv"], mode="markers", name="all patients",
+                  marker=dict(color="rgba(127,127,127,0.35)", size=6))
+    f.add_scatter(x=[p["fibrillar_collagen"]], y=[p["pwv"]], mode="markers", name=p["case_id"],
+                  marker=dict(color=C_NOW, size=16, line=dict(color="black", width=1)))
+    c2.plotly_chart(_layout(f, "Where this patient sits in the cohort", "fibrillar collagen (× average)",
+                            "pulse wave speed (m/s)", 380), width="stretch")
+
+    metrics(s, ["E", "pwv", "cyclic_strain_pct", "wss_mean_dyn"])
+    cell_view(s)
+    sig = max(["tenascin_C", "thrombospondin", "osteopontin", "fibronectin", "vitronectin"], key=lambda k: ratios[k])
+    st.markdown(f"**Signaling readout:** this patient's most enriched signaling protein is **{LABEL[sig]}** "
+                f"({ratios[sig]:.2f}× average), a hint about how strongly cells are being pushed to remodel.")
+    st.info(f"**Notice:** across all {len(cohort)} patients, fibrillar collagen ranges only "
+            f"{cohort['fibrillar_collagen'].min():.2f}–{cohort['fibrillar_collagen'].max():.2f}× the average, so real "
+            "arteries would differ modestly. The experiments above exaggerated the changes to make them visible. These "
+            "scores come from tumor tissue and elastin is not measured, so this is a *what-if* thought experiment.")
 
 
 def step_wrapup():

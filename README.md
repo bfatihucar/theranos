@@ -22,8 +22,7 @@ Push this folder to GitHub → share.streamlit.io → "New app" → pick the rep
     physics/womersley.py     pulsatile velocity profile + wall shear stress
     physics/simulate.py      the full chain
     physics/verification.py  independent checks (incl. Crank–Nicolson FD solver)
-    data/cohort_stats.csv    cohort mean/std/min/max of the 9 ECM scores (from groundtruth.csv)
-    data/sample_slides.csv   5 test-split slides spanning low → high fibrillar collagen
+    data/ecm_scores.csv      RNA-derived (ssGSEA) enrichment of 9 ECM components for 444 TCGA-LUAD slides
 
 ## Swapping in model predictions
-Replace `data/sample_slides.csv` with the H&E model's predictions (same column names). Nothing else changes.
+Replace `data/ecm_scores.csv` with the H&E model's predictions (same column names). Nothing else changes.
