@@ -1,6 +1,6 @@
-# From Matrix to Pulse (BME 5420 final project, flow module)
+# Theranos: Extracellular Matrix to Pulse (BME 5420 Mechanobiology final project)
 
-A guided ~15-minute Streamlit lesson for advanced undergraduates: change the extracellular matrix of a
+A guided ~15-minute mechanobiology lesson for advanced undergraduates: change the extracellular matrix of a
 brachial-like artery and see wall stiffness, blood pressure, pulse wave speed, cyclic stretch, Womersley
 velocity profiles and wall shear stress. Includes a 3-question pre/post quiz.
 
@@ -15,7 +15,7 @@ velocity profiles and wall shear stress. Includes a 3-question pre/post quiz.
 Push this folder to GitHub → share.streamlit.io → "New app" → pick the repo, main file `app.py`.
 
 ## Layout
-    app.py                   Streamlit lesson (9 guided steps + 'Behind the model' section)
+    app.py                   Streamlit lesson (11 guided steps + 'Behind the model' section)
     physics/params.py        ALL parameter values + sources (PLACEHOLDERs need citations)
     physics/wall.py          ECM ratios → nonlinear wall law → equilibrium stretch, radius, stiffness
     physics/windkessel.py    inflow waveform + 3-element Windkessel pressure
