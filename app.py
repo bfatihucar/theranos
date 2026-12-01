@@ -594,7 +594,7 @@ def behind_the_model():
             st.markdown(
                 """
 - ECM values are **relative gene-set enrichment** from lung tumor tissue, applied to an artery as a *what-if*.
-- **Elastin is not predicted** by the H&E model; it is set by hand.
+- **Elastin is not among the nine ECM components** in our dataset; it is set by hand.
 - Matricellular proteins are treated as non-load-bearing.
 - Wall stretch at mean pressure (1.5) and the elastin/collagen load split (40/50 %) are **assumed**.
 - Prescribed inflow; downstream bed stiffens with the wall; rigid-tube Womersley flow at the mean radius;
