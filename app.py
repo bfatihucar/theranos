@@ -15,7 +15,7 @@ from physics import simulate, wall, verification
 from physics.params import (BLOOD, VESSEL, HEMO, LOAD_SHARE, ECM_COMPONENTS, MMHG, DYN_CM2, VALIDATION, v)
 
 st.set_page_config(page_title="Theranos: Extracellular Matrix to Pulse", page_icon="🩸", layout="wide")
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).parent / "ecm_model"
 C_NOW, C_BASE = "#d62728", "#7f7f7f"
 LABEL = {
     "collagen_IV": "Collagen IV", "collagen_VI": "Collagen VI", "fibrillar_collagen": "Fibrillar collagen",
@@ -42,7 +42,7 @@ BASE = sim()
 @st.cache_data
 def load_data():
     """444 TCGA-LUAD slides with RNA-derived (ssGSEA) enrichment scores for 9 ECM components."""
-    df = pd.read_csv(DATA / "ecm_scores.csv")
+    df = pd.read_csv(DATA / "groundtruth.csv")
     mean = df[ECM_COMPONENTS].mean()
     ratios = df[ECM_COMPONENTS] / mean
     rho = v(BLOOD, "rho")

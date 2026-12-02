@@ -1,0 +1,26 @@
+# BME5420Proj: training, ssGSEA, and whole-slide inference
+# Linux x86_64 with an NVIDIA GPU and a CUDA 12.6-compatible driver.
+# Create: conda env create -f environment.yml
+# Activate: conda activate bme5420proj
+name: bme5420proj
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - numpy=1.26
+  - pandas
+  - scipy
+  - scikit-learn
+  - pillow
+  - openslide       # Native OpenSlide library for SVS files
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu126
+      - torch==2.8.0+cu126
+      - torchvision==0.23.0+cu126
+      - torch-geometric
+      - gseapy
+      - timm
+      - huggingface-hub
+      - opencv-python-headless<4.12
+      - openslide-python
