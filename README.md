@@ -2,7 +2,7 @@
 
 **From a tissue slide to the forces a cell feels.** A teaching project for BME 5420 *Mechanobiology* (The Ohio State University, Autumn 2026).
 
-> **Live lesson:** _add the Streamlit link here_ · **Run it yourself:** see [Quick start](#quick-start)
+> **Live lesson:** [https://theranos.streamlit.app] · **Run it yourself:** see [Quick start](#quick-start)
 
 This repository is meant to be **read and reused by future students**. It shows, end to end, how you can go from a
 picture of tissue to a quantitative, testable statement about the mechanical environment of cells, and it is honest
