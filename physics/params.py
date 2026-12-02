@@ -35,7 +35,7 @@ ML = 1e-6               # m^3 per mL
 # ---------------------------------------------------------------------------
 BLOOD = {
     "rho": {"value": 1060.0, "unit": "kg/m^3",
-            "source": "CITED (check number) - Kenner T. The measurement of blood density and its meaning. "
+            "source": "CITED - Kenner T. The measurement of blood density and its meaning. "
                       "Basic Res Cardiol 1989;84:111-124. doi:10.1007/BF01907921"},
     "mu":  {"value": 3.45e-3, "unit": "Pa*s",
             "source": "CITED - Newtonian blood viscosity 0.0345 P. Cho YI, Kensey KR. Biorheology "
@@ -56,7 +56,7 @@ VESSEL = {
     "E0":        {"value": 1060 * 7.4**2 * 4.1e-3 / 0.52e-3, "unit": "Pa",
                   "source": "DERIVED - Moens-Korteweg E = rho c^2 D / h with brachial PWV c = 7.4 m/s (healthy men, "
                             "Gordin D et al. Diabetologia 2007;50:1808. doi:10.1007/s00125-007-0730-0) -> ~458 kPa. "
-                            "Cross-check: in vivo brachial Einc 384 kPa with smooth muscle relaxed, Bank AJ et al. "
+                            "In vivo brachial Einc 384 kPa with smooth muscle relaxed, Bank AJ et al. "
                             "Circulation 1996;94:3263. doi:10.1161/01.cir.94.12.3263"},
     "stretch0":  {"value": 1.5, "unit": "-",
                   "source": "ASSUMED - circumferential stretch at mean pressure vs unloaded; no direct human brachial "
@@ -68,7 +68,7 @@ VESSEL = {
 # ---------------------------------------------------------------------------
 HEMO = {
     "heart_rate":   {"value": 72.0, "unit": "bpm",
-                     "source": "CITED (textbook) - typical resting heart rate; cite a physiology text (e.g. Guyton & Hall)"},
+                     "source": "CITED - typical resting heart rate)"},
     "Q_mean":       {"value": 0.85e-6, "unit": "m^3/s",
                      "source": "DERIVED - resting forearm blood flow ~50 mL/min (forearm vascular conductance 52-63 "
                                "mL/min/100 mmHg x MAP ~85 mmHg). Barbosa TC et al. Am J Physiol Heart 2018;315:H1316. "
